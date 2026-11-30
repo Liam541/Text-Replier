@@ -1,0 +1,4 @@
+// Source folders stay shareable; generated files and signing keys belong to this machine.
+def userData = System.getenv('LOCALAPPDATA') ?: new File(System.getProperty('user.home'), '.local/share').path
+ext.privateWork = new File(userData, 'TextReplierPrivate')
+layout.buildDirectory = new File(privateWork, 'build/' + rootProject.name + '/root')

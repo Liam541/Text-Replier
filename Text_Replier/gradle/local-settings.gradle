@@ -1,0 +1,11 @@
+// IDE imports share the SDK location saved by the build helper.
+def userData = System.getenv('LOCALAPPDATA') ?: new File(System.getProperty('user.home'), '.local/share').path
+def privateWork = new File(userData, 'TextReplierPrivate')
+def sdkRecord = new File(privateWork, 'sdk-path.txt')
+if (!System.getenv('ANDROID_HOME') && !System.getenv('ANDROID_SDK_ROOT') &&
+        !System.getProperty('android.home') && sdkRecord.isFile()) {
+    def sdkPath = sdkRecord.getText('UTF-8').replace('\uFEFF', '').trim()
+    if (new File(sdkPath, 'platforms/android-35').isDirectory()) {
+        System.setProperty('android.home', sdkPath)
+    }
+}

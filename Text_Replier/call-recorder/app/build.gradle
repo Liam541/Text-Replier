@@ -1,0 +1,61 @@
+plugins { id 'com.android.application' }
+
+// Keep generated files outside the publishable source folder.
+layout.buildDirectory = new File(rootProject.ext.privateWork, 'build/CallRecorder/app')
+
+android {
+    namespace 'com.aphrodite.callrecorder'
+    compileSdk 35
+    buildToolsVersion '36.0.0'
+    defaultConfig {
+        applicationId 'com.aphrodite.callrecorder'
+        minSdk 31
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+        testInstrumentationRunner 'com.aphrodite.callrecorder.DeviceTests'
+        ndk { abiFilters 'arm64-v8a' }
+    }
+    signingConfigs {
+        prototype {
+            storeFile new File(rootProject.ext.privateWork, 'prototype.keystore')
+            storePassword 'android'
+            keyAlias 'prototype'
+            keyPassword 'android'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.prototype }
+        release {
+            signingConfig signingConfigs.prototype
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    sourceSets { androidTest { java.srcDirs = ['../tests/android'] } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+}
+
+dependencies {
+
+}
+
+tasks.register('exportRelease', Copy) {
+    dependsOn 'assembleRelease'
+    from(layout.buildDirectory.file('outputs/apk/release/app-release.apk'))
+    into(new File(rootProject.ext.privateWork, 'artifacts/recorder/release'))
+    rename { 'call-recorder.apk' }
+}
+tasks.register('exportDebug', Copy) {
+    dependsOn 'assembleDebug'
+    from(layout.buildDirectory.file('outputs/apk/debug/app-debug.apk'))
+    into(new File(rootProject.ext.privateWork, 'artifacts/recorder/debug'))
+    rename { 'call-recorder.apk' }
+}
+tasks.register('exportTests', Copy) {
+    dependsOn 'assembleDebugAndroidTest'
+    from(layout.buildDirectory.file('outputs/apk/androidTest/debug/app-debug-androidTest.apk'))
+    into(new File(rootProject.ext.privateWork, 'artifacts/recorder/instrumentation'))
+    rename { 'call-recorder.apk' }
+}

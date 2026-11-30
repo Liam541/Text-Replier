@@ -1,0 +1,97 @@
+plugins { id 'com.android.application' }
+
+def deviceTestVariant = providers.gradleProperty('deviceTestVariant').getOrElse('debug')
+if (!(deviceTestVariant in ['debug', 'prototype'])) throw new GradleException('deviceTestVariant must be debug or prototype')
+// Keep generated artifacts and machine paths outside the publishable source folder.
+layout.buildDirectory = new File(rootProject.ext.privateWork, 'build/TextReplier/app')
+
+android {
+    namespace 'com.aphrodite.textreplier'
+    compileSdk 35
+    buildToolsVersion '36.0.0'
+    // Strip SDK native debug symbols; without the NDK AGP silently packages them.
+    ndkVersion '27.0.12077973'
+    testBuildType deviceTestVariant
+    defaultConfig {
+        applicationId 'com.aphrodite.textreplier'
+        minSdk 28
+        targetSdk 35
+        versionCode 5
+        versionName '0.5.0'
+        testInstrumentationRunner 'com.aphrodite.textreplier.DeviceTests'
+        resourceConfigurations += ['en']
+    }
+    signingConfigs {
+        prototype {
+            storeFile new File(rootProject.ext.privateWork, 'prototype.keystore')
+            storePassword 'android'
+            keyAlias 'prototype'
+            keyPassword 'android'
+        }
+    }
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.prototype
+            ndk { abiFilters 'arm64-v8a' }
+        }
+        prototype {
+            initWith debug
+            applicationIdSuffix '.prototype'
+            matchingFallbacks = ['debug']
+            ndk { abiFilters.clear(); abiFilters 'x86_64' }
+        }
+        release {
+            signingConfig signingConfigs.prototype
+            ndk { abiFilters 'arm64-v8a' }
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    sourceSets { androidTest { java.srcDirs = ['../tests/android'] } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+}
+
+dependencies {
+    implementation 'com.google.mlkit:smart-reply:17.0.4'
+}
+
+// AGP otherwise only warns and ships the unstripped SDK libraries (about 2.7 MB extra).
+def requireReleaseNdk = tasks.register('requireReleaseNdk') {
+    doLast {
+        try {
+            androidComponents.sdkComponents.ndkDirectory.get()
+        } catch (Exception cause) {
+            throw new GradleException("Install Android NDK ${android.ndkVersion} in the configured SDK before building release (SDK Manager > SDK Tools > NDK, or sdkmanager 'ndk;${android.ndkVersion}'). Native symbol stripping is required.", cause)
+        }
+    }
+}
+tasks.matching { it.name == 'stripReleaseDebugSymbols' }.configureEach {
+    dependsOn requireReleaseNdk
+    inputs.property('requiredNdkVersion', android.ndkVersion)
+}
+
+tasks.register('exportRelease', Copy) {
+    dependsOn 'assembleRelease'
+    from(layout.buildDirectory.file('outputs/apk/release/app-release.apk'))
+    into(new File(rootProject.ext.privateWork, 'artifacts/app/release'))
+    rename { 'text-replier.apk' }
+}
+tasks.register('exportDebug', Copy) {
+    dependsOn 'assembleDebug'
+    from(layout.buildDirectory.file('outputs/apk/debug/app-debug.apk'))
+    into(new File(rootProject.ext.privateWork, 'artifacts/app/debug'))
+    rename { 'text-replier.apk' }
+}
+tasks.register('exportPrototype', Copy) {
+    dependsOn 'assemblePrototype'
+    from(layout.buildDirectory.file('outputs/apk/prototype/app-prototype.apk'))
+    into(new File(rootProject.ext.privateWork, 'artifacts/app/prototype'))
+    rename { 'text-replier.apk' }
+}
+tasks.register('exportTests', Copy) {
+    dependsOn "assemble${deviceTestVariant.capitalize()}AndroidTest"
+    from(layout.buildDirectory.file("outputs/apk/androidTest/${deviceTestVariant}/app-${deviceTestVariant}-androidTest.apk"))
+    into(new File(rootProject.ext.privateWork, 'artifacts/app/instrumentation'))
+    rename { 'text-replier.apk' }
+}

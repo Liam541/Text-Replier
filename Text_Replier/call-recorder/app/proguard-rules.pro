@@ -1,0 +1,1 @@
+-keep class com.aphrodite.callrecorder.CallAudioHelper { public <init>(...); public static void main(java.lang.String[]); }

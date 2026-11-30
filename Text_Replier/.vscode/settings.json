@@ -1,0 +1,15 @@
+{
+  "java.project.sourcePaths": [
+    "app/src/main/java"
+  ],
+  "java.project.referencedLibraries": [
+    "${env:LOCALAPPDATA}/Android/Sdk/platforms/*/android.jar"
+  ],
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "java.import.gradle.enabled": true,
+  "java.import.gradle.wrapper.enabled": true,
+  "java.import.gradle.version": "8.13",
+  "java.gradle.buildServer.enabled": "off",
+  "java.autobuild.enabled": false,
+  "emulatorDock.autoConnect": true
+}

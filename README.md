@@ -4,6 +4,18 @@ A small native Android app that automatically replies to selected Google Message
 
 **Status:** experimental prototype, version 0.5.0. Android 9 or newer is required. The optimized phone build targets ARM64; a separate x86_64 build supports emulator development. A fresh install starts in **Preview only** mode with no saved contacts or conversations.
 
+## Contents
+
+- [AI disclosure](#ai-disclosure)
+- [What it does](#what-it-does)
+- [Development on Windows](#development-on-windows)
+- [Set up replies](#set-up-replies)
+- [How replies are chosen](#how-replies-are-chosen)
+- [Privacy and limits](#privacy-and-limits)
+- [Tests and size](#tests-and-size)
+- [Repository layout](#repository-layout)
+- [Separate recorder project](#separate-recorder-project)
+
 ## AI disclosure
 
 **Created by GPT Astra through OpenAI Codex, with direction from the project owner.** GPT Astra is credited for the app's implementation, debugging, tests, and documentation. This is an AI-assisted project. The verification results below describe specific checks performed during development; they do not guarantee correct behavior in every conversation or on every device.
@@ -24,9 +36,9 @@ In this version, personal-memory and model replies carry the label `Auto respons
 
 The UI uses Android framework controls. Reply hours use native time pickers; equal start and end times mean any time, and overnight ranges are supported.
 
-## Try it in VS Code on Windows
+## Development on Windows
 
-No physical phone is needed for development. Run commands below from the project root.
+No physical phone is needed for development. Open the repository root in VS Code and run the commands below from that directory, alongside `README.md`, `settings.gradle`, and `gradlew.bat`.
 
 ### Prerequisites
 
@@ -38,6 +50,17 @@ No physical phone is needed for development. Run commands below from the project
 The project pins Android Gradle Plugin **8.13.2** and Gradle **8.13**. Command-line builds select an installed JDK 17 through `gradle/gradle-daemon-jvm.properties`. Dependencies need Internet access when first downloaded on the computer; installed-app inference runs offline.
 
 For VS Code imports, set **Java > Import > Gradle > Java: Home** (`java.import.gradle.java.home`) in your **User Settings** to your installed JDK 17 directory. Keep this machine-specific path out of workspace settings. The workspace selects the Gradle wrapper and pins the fallback version to 8.13. If an earlier import used another Gradle or Java version, run **Java: Clean Java Language Server Workspace**, then choose **Restart and delete** to rebuild the editor's cached project configuration.
+
+### Open the repository
+
+Clone with Git, or download and extract the repository ZIP from GitHub:
+
+```powershell
+git clone https://github.com/Liam541/Text-Replier.git
+cd Text-Replier
+```
+
+In VS Code, choose **File → Open Folder** and select the directory containing this README. The included [workspace tasks](.vscode/tasks.json) will then be available.
 
 ### First build
 
@@ -133,12 +156,21 @@ These checks cover matching, migration, isolated notification reply dispatch, du
 
 The measured ARM64 APK is approximately **12.11 MB**, including its offline model. Native-symbol stripping and code/resource shrinking reduced the earlier 15.00 MB build by about **19%**. Models and native runtime account for about 90% of the remaining package. APK size differs from installed storage and RAM; the debug emulator build is larger.
 
-## Source layout
+## Repository layout
 
-- [`app/src/main/java/com/aphrodite/textreplier/`](app/src/main/java/com/aphrodite/textreplier/): native UI, matching, storage, notification handling, and offline inference.
-- [`tests/`](tests/): JVM and Android instrumentation checks.
-- [`scripts/`](scripts/): build, preview, test, and APK inspection commands.
-- [`.vscode/`](.vscode/): editor tasks and extension recommendations.
+The Android project lives directly at the repository root.
+
+| Path | Purpose |
+| --- | --- |
+| [`app/`](app/) | Text Replier's Java source, Android manifest, resources, and app build configuration. |
+| [`tests/`](tests/) | JVM and Android instrumentation checks. |
+| [`scripts/`](scripts/) | Build, preview, test, and APK inspection commands. |
+| [`gradle/`](gradle/) | Gradle wrapper files and local workspace configuration. |
+| [`gradlew`](gradlew), [`gradlew.bat`](gradlew.bat) | Gradle launchers for Unix and Windows. |
+| [`build.gradle`](build.gradle), [`settings.gradle`](settings.gradle), [`gradle.properties`](gradle.properties) | Main project's Gradle configuration. |
+| [`.vscode/`](.vscode/) | Editor settings, tasks, and extension recommendations. |
+| [`.gitignore`](.gitignore) | Excludes generated output, caches, and private local files from Git. |
+| [`call-recorder/`](call-recorder/README.md) | Independent recorder prototype with its own README and build configuration. |
 
 ## Separate recorder project
 
